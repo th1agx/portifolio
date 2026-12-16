@@ -1848,10 +1848,6 @@
   opacity: 0.18;
 }
 
-.obraAbertaFigura:hover img {
-  transform: scale(1.04);
-}
-
 .obraAbertaFigura:hover img:first-child {
   opacity: 1;
 }
