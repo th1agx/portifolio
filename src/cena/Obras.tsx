@@ -56,8 +56,9 @@ let resta = 1
 const particulas = (c: number) => suave(prende((c - 0.35) / 0.35)) * resta
 const imagens = (c: number) => suave(prende((c - 0.7) / 0.3)) * resta * resta
 
-// lugar de cada capa: passeio pela grade sem voltar para a célula anterior
-function lugares(n: number) {
+// lugar de cada capa: passeio pela grade sem voltar para a célula anterior. `aperto` (0 a 1) junta as colunas em tela estreita: no
+// celular a grade larga deixava as duas capas fora do quadro durante a travessia (quadros vazios) ou cortadas na borda
+function lugares(n: number, aperto = 1) {
   const celulas = [{ c: 0, r: 0 }]
   for (let t = 1; t <= n; t++) {
     const { c, r } = celulas[t - 1]!
@@ -70,7 +71,7 @@ function lugares(n: number) {
       }
     celulas.push(vizinhas[Math.floor((ruidoS(t, 6) * 0.5 + 0.5) * vizinhas.length) % vizinhas.length] ?? { c, r })
   }
-  const xy = ({ c, r }: { c: number; r: number }) => [(c + 0.5) * CEL_L - (COLS * CEL_L) / 2, (r + 0.5) * CEL_A - (LINS * CEL_A) / 2] as const
+  const xy = ({ c, r }: { c: number; r: number }) => [((c + 0.5) * CEL_L - (COLS * CEL_L) / 2) * aperto, (r + 0.5) * CEL_A - (LINS * CEL_A) / 2] as const
   const capas = Array.from({ length: n }, (_, i) => {
     const [x, y] = xy(celulas[i]!)
     return new Vector3(x, y, -45 - i * 30 + ruidoS(i, 3) * 2)
@@ -85,7 +86,22 @@ function lugares(n: number) {
     pos.push(new Vector3(prox.x, prox.y, c.z - 4))
     if (!capas[i + 1]) pos.push(new Vector3(prox.x, prox.y, c.z - 18))
   })
-  return { capas, caminho: new CatmullRomCurve3(pos, false, 'centripetal') }
+  const caminho = new CatmullRomCurve3(pos, false, 'centripetal')
+  // onde o caminho para na frente do último projeto (em comprimento, 0 a 1): a rolagem leva a câmera só até ali, e a virada final começa
+  // parada na frente dele. Antes ela seguia atravessando a capa até o fim do caminho, e a legenda do último projeto mal aparecia
+  const parada = pos[pos.length - 3]!
+  let fim = 1
+  let melhor = Infinity
+  const q = new Vector3()
+  for (let i = 0; i <= 1000; i++) {
+    caminho.getPointAt(i / 1000, q)
+    const d = q.distanceToSquared(parada)
+    if (d < melhor) {
+      melhor = d
+      fim = i / 1000
+    }
+  }
+  return { capas, caminho, fim }
 }
 
 const vertPadrao = /* glsl */ `
@@ -764,7 +780,9 @@ function Mundo({ progresso, chegada, junta, ativo, abrir }: { progresso: Ref; ch
   const ponto = useMemo(() => new Vector3(), [])
   const idioma = useIdiomaAtual()
   const [texturas, setTexturas] = useState<Texture[] | null>(null)
-  const { capas, caminho } = useMemo(() => lugares(projetos.length), [])
+  // em tela estreita (celular em pé) as colunas da grade se aproximam, na proporção da tela
+  const aperto = Math.round(Math.max(0.35, Math.min(1, size.width / size.height / 1.4)) * 20) / 20
+  const { capas, caminho, fim: fimCaminho } = useMemo(() => lugares(projetos.length, aperto), [aperto])
   const fades = useMemo(() => projetos.map(() => ({ current: 0 })), [])
   const entrada = useRef(projetos.map(() => 0))
   const alvo = useMemo(() => new Vector3(), [])
@@ -779,7 +797,7 @@ function Mundo({ progresso, chegada, junta, ativo, abrir }: { progresso: Ref; ch
   // na hora de montar, e o cálculo ao vivo (abaixo) só a refina
   useEffect(() => {
     const fim = new Vector3()
-    caminho.getPointAt(1, fim)
+    caminho.getPointAt(fimCaminho, fim)
     fim.set(fim.x, fim.y + 8 + 102, fim.z + 45)
     const fovAqui = fovObras(size.width, size.height)
     const cam = new PerspectiveCamera(fovAqui, size.width / size.height, 0.1, 1000)
@@ -800,7 +818,7 @@ function Mundo({ progresso, chegada, junta, ativo, abrir }: { progresso: Ref; ch
       trilhaTela.meia = (0.55 * size.height) / (2 * 110 * Math.tan((fovAqui * Math.PI) / 360))
       trilhaTela.versao++
     }
-  }, [caminho, size.width, size.height])
+  }, [caminho, fimCaminho, size.width, size.height])
 
   useEffect(() => {
     const loader = new TextureLoader()
@@ -844,7 +862,7 @@ function Mundo({ progresso, chegada, junta, ativo, abrir }: { progresso: Ref; ch
       camera.updateProjectionMatrix()
     }
     resta = 1 - suave(prende((junta.current - 0.55) / 0.35))
-    caminho.getPointAt(prende(progresso.current), alvo)
+    caminho.getPointAt(prende(progresso.current) * fimCaminho, alvo)
     // a chegada: enquanto a câmera do vale ergue os olhos, este mundo desce do alto para o quadro
     const falta = 1 - suave(prende(chegada.current))
     alvo.y -= falta * 26

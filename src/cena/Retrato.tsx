@@ -130,8 +130,9 @@ const fragmento = /* glsl */ `
     float aLinha = linha * faixa * fora * 0.5;
     // halo azul bem leve colado ao corpo
     float halo = smoothstep(0.3, 0.8, a) * fora * 0.035;
-    // fora do corpo, a tinta aparece de leve no fundo (manchas claras em volta da cabeça)
-    float aFundo = 0.55 * mancha * fora;
+    // fora do corpo a tinta não aparece: no fundo ela virava manchas lilás chapadas em volta da cabeça (no celular, áreas enormes);
+    // o fluido só revela o robô sobre o corpo e entorta as curvas de nível
+    float aFundo = 0.0;
 
     vec3 rgb = cor.rgb * cor.a;
     float alfa = cor.a;

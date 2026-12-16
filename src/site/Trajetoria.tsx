@@ -324,17 +324,29 @@ export function Trajetoria() {
       else delete raiz.dataset.final
     }
     aplicar(0, true)
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: 'top top',
-      end: 'bottom bottom',
-      onUpdate: (self) => aplicar(self.progress),
-      onRefresh: (self) => {
-        aplicar(self.progress, true)
-        cena?.medir()
-      },
-      onLeaveBack: () => delete raiz.dataset.tunel,
-    })
+    // o progresso vem da posição real da seção a cada quadro, com a altura do bloco preso (100lvh), e não de posições guardadas no último
+    // refresh: no iPhone a barra do navegador muda a altura visível (85 px) sem refresh, e a cena acendia com a seção ainda no meio da tela
+    // (o título cortado por uma faixa da cena dos projetos, a linha partida). Antes de a seção chegar ao topo, o progresso é 0
+    const fixo = el.querySelector<HTMLElement>('[data-robo-cena]')!
+    let pAntes = -1
+    const medirP = (snap: boolean) => {
+      const r = el.getBoundingClientRect()
+      const H = fixo.offsetHeight || innerHeight
+      const P = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - H)))
+      if (P === pAntes) return
+      if (P === 0 && pAntes > 0) delete raiz.dataset.tunel
+      pAntes = P
+      aplicar(P, snap)
+    }
+    const acompanhar = () => medirP(false)
+    medirP(true)
+    gsap.ticker.add(acompanhar)
+    const aoRefrescar = () => {
+      pAntes = -1
+      medirP(true)
+      cena?.medir()
+    }
+    ScrollTrigger.addEventListener('refresh', aoRefrescar)
     gsap.ticker.add(revelarVisiveis)
     const perto = ScrollTrigger.create({
       trigger: el,
@@ -348,7 +360,8 @@ export function Trajetoria() {
       vivo = false
       cancelarTunel()
       cancelarCartoes()
-      st.kill()
+      gsap.ticker.remove(acompanhar)
+      ScrollTrigger.removeEventListener('refresh', aoRefrescar)
       perto.kill()
       gsap.ticker.remove(revelarVisiveis)
       gsap.ticker.remove(quadro)

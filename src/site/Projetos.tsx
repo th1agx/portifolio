@@ -44,13 +44,10 @@ export function Projetos() {
   useEffect(() => {
     const el = raiz.current
     if (!el) return
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: 'top top',
-      end: 'bottom bottom',
-      onUpdate: (self) => (progresso.current = self.progress),
-      onRefresh: (self) => (progresso.current = self.progress),
-    })
+    // a altura do bloco preso (100lvh: no iPhone, a altura com a barra do navegador recolhida). Todas as contas abaixo usam ela, e não a
+    // altura visível (innerHeight): é com ela que o navegador decide quando o bloco solta. Com innerHeight (85 px menor no iPhone com a
+    // barra à mostra) a cena subia antes de a câmera terminar a virada, e a linha que o "Até aqui" continua saía partida
+    const preso = el.querySelector<HTMLElement>('[data-obras-preso]')!
     // a chegada: o vale embaixo ergue os olhos para o céu (src/cena/lua.ts) e os projetos já estão lá em cima,
     // descendo para o quadro conforme a câmera sobe; o céu deste mundo só cobre o do vale no fim
     const cena = el.querySelector<HTMLElement>('[data-obras-cena]')!
@@ -70,21 +67,35 @@ export function Projetos() {
       }
     }
     chegar(0)
-    const entra = ScrollTrigger.create({ trigger: el, start: 'top top', end: () => `+=${innerHeight * 0.9}`, onUpdate: (self) => chegar(self.progress), onRefresh: (self) => chegar(self.progress) })
     // a saída: nada de apagar a luz. No último trecho, ainda presa, a câmera vira e olha o caminho percorrido,
     // com a trilha de luz acendendo por ele, e sobe até ver tudo de cima: o caminho vira a linha em pé que
     // continua como a trilha do "Até aqui" (Trajetoria)
-    const sai = ScrollTrigger.create({
-      trigger: el,
-      start: 'bottom 280%',
-      end: 'bottom 100%',
-      onRefresh: (self) => (trilhaTela.junta = self.progress),
-      onUpdate: (self) => {
-        junta.current = self.progress
-        trilhaTela.junta = self.progress
-        if (legenda) legenda.style.opacity = p0(self.progress)
-      },
-    })
+    // Tudo medido a cada quadro pela posição real da seção (e não por posições guardadas no último refresh, que no iPhone ficam velhas
+    // quando a barra do navegador aparece ou some)
+    const prende = (x: number) => Math.min(1, Math.max(0, x))
+    let antes = ''
+    const medir = () => {
+      const r = el.getBoundingClientRect()
+      const H = preso.offsetHeight || innerHeight
+      // o caminho das capas vai de quando o topo da seção chega ao topo da tela até a saída começar (2,8 telas antes do fim): antes ele ia
+      // até o fim da seção, e a saída começava antes de a câmera chegar ao último projeto (a legenda do Portfólio nascia apagando)
+      const corrida = Math.max(1, r.height - H * 2.8)
+      const p = prende(-r.top / corrida)
+      // a chegada: as primeiras 0,9 telas; no celular 1,8 (com o dedo, 0,9 tela passava num gesto só e a transição do vale era um salto)
+      const c = prende(-r.top / (H * (innerWidth < 700 ? 1.8 : 0.9)))
+      // a saída: de quando o fim da seção está a 2,8 telas até o bloco soltar
+      const j = prende((H * 2.8 - r.bottom) / (H * 1.8))
+      const chave = `${p.toFixed(5)}|${c.toFixed(4)}|${j.toFixed(5)}`
+      if (chave === antes) return
+      antes = chave
+      progresso.current = p
+      chegar(c)
+      junta.current = j
+      trilhaTela.junta = j
+      if (legenda && j > 0) legenda.style.opacity = p0(j)
+    }
+    medir()
+    gsap.ticker.add(medir)
     // entra na fila de montagem depois do retrato, do robô e do vale (src/site/fila.ts); se a tela chegar perto
     // antes disso, monta na hora. Pronto = shaders compilados e texturas na placa (Precompilar)
     const cancelar = agendar({
@@ -99,9 +110,7 @@ export function Projetos() {
     })
     return () => {
       cancelar()
-      st.kill()
-      entra.kill()
-      sai.kill()
+      gsap.ticker.remove(medir)
     }
   }, [])
 
@@ -141,11 +150,11 @@ export function Projetos() {
   const q = aberto >= 0 ? projetos[aberto] : null
 
   return (
-    <section ref={raiz} id="trabalho" className={s.obras} aria-labelledby="obras-titulo" data-tema="lima" data-sem-robo style={{ height: `${projetos.length * 120 + 160}svh` }}>
+    <section ref={raiz} id="trabalho" className={s.obras} aria-labelledby="obras-titulo" data-tema="lima" data-sem-robo style={{ height: `${projetos.length * 120 + 340}svh` }}>
       <h2 id="obras-titulo" className="visually-hidden">
         {t.projetos.titulo}
       </h2>
-      <div className={s.obrasPreso}>
+      <div className={s.obrasPreso} data-obras-preso>
         {/* tudo o que está preso à tela aparece e some junto: nenhuma borda da caixa fica à vista */}
         <div className={s.obrasCena} data-obras-cena>
           {montar && <Obras progresso={progresso} entrada={entrada} junta={junta} ativo={setAtivo} abrir={abrir} />}

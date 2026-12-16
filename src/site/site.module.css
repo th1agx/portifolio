@@ -334,12 +334,13 @@
 }
 
 /* a assinatura TA, em branco por cima do painel enquanto ele viaja sobre o fundo azul; se apaga ao pousar */
+/* a assinatura é escrita durante a viagem no peito, abaixo do queixo: no meio do painel ela riscava o rosto */
 .assinaturaViagem {
   position: absolute;
-  left: 22%;
-  top: 22%;
-  width: 56%;
-  height: 56%;
+  left: 34%;
+  top: 83%;
+  width: 32%;
+  height: 11%;
   background: var(--branco);
   -webkit-mask: url('./marca/assinatura.png') center / contain no-repeat;
   mask: url('./marca/assinatura.png') center / contain no-repeat;
@@ -389,8 +390,9 @@
 .ideia {
   position: relative;
   padding: 16vw var(--margem) 16vw;
-  /* espaço para a sequência: o cartão pousa, o texto passa e o cartão sai */
-  min-height: 410vh;
+  /* espaço para a sequência: o cartão pousa, o texto passa e o cartão sai; e para os seis faróis, com tempo para cada texto acender,
+     ser lido e apagar sozinho (era 410vh; a câmera anda mais devagar, src/cena/lua.ts, e para no mesmo ponto de antes) */
+  min-height: 520vh;
   /* duas colunas: o texto e a vaga do painel; uma não invade a outra em nenhuma largura */
   display: grid;
   grid-template-columns: minmax(0, 1fr) 38vw;
@@ -423,6 +425,8 @@
   position: absolute;
   left: 0;
   top: 0;
+  /* uma sombra escura curta: o texto continua legível quando passa na frente de rocha clara (o "Entrega", no fim do vale) */
+  text-shadow: 0 1px 14px rgba(0, 0, 20, 0.7);
   display: grid;
   gap: 0.3em;
   padding-left: 18px;
@@ -1049,6 +1053,24 @@
 
 .revela[data-on='1']::after {
   transform: scaleX(0);
+}
+
+/* no "Até aqui" o bloco azul virava retângulos chapados sobre os cartões e a linha (no celular, rolando, ficava na tela quase sempre):
+   ali o texto (título, abertura, legendas) só aparece subindo um pouco */
+.ateFaixa .revela {
+  clip-path: none;
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 700ms ease,
+    translate 800ms var(--ease);
+}
+.ateFaixa .revela::after {
+  display: none;
+}
+.ateFaixa .revela[data-on='1'] {
+  opacity: 1;
+  translate: 0 0;
 }
 
 .expTitulo .revela:nth-child(2) {

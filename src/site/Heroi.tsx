@@ -30,7 +30,11 @@ export function Heroi() {
     // no topo, o centro da tela e a vaga reservada na seção seguinte. Depois de pousar, sobe junto com o título
     // e o texto da seção, como se fizesse parte dela.
     let g = { x0: 0, y0: 0, w0: 1, h0: 1, pouso: 1, saida: 2, pontos: [] as P[] }
+    // a altura e a largura com que a geometria foi medida: se a tela mudar sem um refresh do ScrollTrigger (no celular, a barra do
+    // navegador aparece e some e muda a altura visível), mede de novo antes de aplicar, e o painel pousa sempre na vaga
+    let medidaEm = { w: 0, h: 0 }
     const medir = () => {
+      medidaEm = { w: innerWidth, h: innerHeight }
       el.style.transform = ''
       const r = el.getBoundingClientRect()
       const vw = innerWidth
@@ -78,6 +82,7 @@ export function Heroi() {
     }
     const suave = (x: number) => x * x * (3 - 2 * x)
     const aplicar = () => {
+      if (innerWidth !== medidaEm.w || innerHeight !== medidaEm.h) medir()
       const y = window.scrollY
       const viagem = suave(Math.min(1, Math.max(0, y / g.pouso)))
       const vaga = g.pontos[2]!

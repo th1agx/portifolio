@@ -393,6 +393,8 @@ export function iniciarLua(canvas: HTMLCanvasElement, secao: HTMLElement, base: 
   const topo = [0, 0, 128 / 255]
   let presenca = 0
   const mostra = farois.map(() => 0)
+  // de que lado do farol cada texto está agora: o de dentro do vale, ou o de fora quando o de dentro não cabe na tela
+  const ladoAtual = farois.map((fa) => fa.x > 0)
   let ultimo = performance.now()
   let id = 0
   let media = 1 / 60
@@ -454,7 +456,9 @@ export function iniciarLua(canvas: HTMLCanvasElement, secao: HTMLElement, base: 
       }
     }
     const r = secao.getBoundingClientRect()
-    const vh = innerHeight
+    // a altura do bloco preso do vale (100lvh), a mesma que os projetos usam (src/site/Projetos.tsx): com a altura visível (innerHeight)
+    // o salto e a chegada dos projetos saíam de sincronia no iPhone, onde as duas diferem quando a barra do navegador está à mostra
+    const vh = H || innerHeight
     // a camada vai uma tela além da seção: o vale só some depois que os projetos já cobriram a tela
     const alvo = carregadas < 2 ? 0 : suave(0.0, 0.9, (vh - r.top) / vh) * suave(-1.2, -0.98, r.bottom / vh)
     presenca += (alvo - presenca) * (1 - Math.exp(-dt / 0.25))
@@ -480,9 +484,15 @@ export function iniciarLua(canvas: HTMLCanvasElement, secao: HTMLElement, base: 
     const a = Math.max(0, (vh - r.top) / vh)
     // até a seção encostar no topo anda devagar; dentro dela o passo acelera, passando pelos faróis
     // a passagem para os projetos: quando a seção termina, a câmera ergue os olhos para o céu e salta
-    const salto = suave(0, -0.9, r.bottom / vh)
+    // o salto acompanha a chegada dos projetos (src/site/Projetos.tsx): 0,9 tela, ou 1,8 no celular
+    const vaoSalto = innerWidth < 700 ? 1.8 : 0.9
+    const salto = suave(0, -vaoSalto, r.bottom / vh)
     const sobeOlhar = reduzir ? 0 : salto * salto * (3 - 2 * salto)
-    const anda = reduzir ? 0 : Math.min(a, 1) * 2.2 + Math.max(0, a - 1 - salto * 0.9) * 5.5 + sobeOlhar * 3
+    // no salto ela para de avançar (o desconto acompanha o tamanho do salto: com 0,9 fixo, no celular ela seguia andando até dentro das
+    // pedras do fim do vale) e só ergue os olhos
+    // dentro da seção a câmera anda 4,34 por tela (eram 5,5 numa seção de 410vh; com 520vh ela chega ao mesmo ponto, antes das pedras do
+    // fim do vale, e cada farol fica ~50% mais tempo na tela)
+    const anda = reduzir ? 0 : Math.min(a, 1) * 2.2 + Math.max(0, a - 1 - salto * vaoSalto) * 4.34 + sobeOlhar * 3
     const cam = [0.2, 1.75 + sobeOlhar * 1.2, 4 - anda]
     const olhar = [reduzir ? 0 : mouse.sx * 0.06 * (1 - sobeOlhar), -0.16 + sobeOlhar * 0.95 - (reduzir ? 0 : mouse.sy * 0.03)]
     const tempo = (agora / 1000) % 1000
@@ -525,13 +535,30 @@ export function iniciarLua(canvas: HTMLCanvasElement, secao: HTMLElement, base: 
       const y = v[0]! * uu[0]! + v[1]! * uu[1]! + v[2]! * uu[2]!
       const sx = ((x / z) * foco * (H / W) + 1) * 0.5 * W
       const syy = (1 - (y / z) * foco) * 0.5 * H
-      const tam = Math.min(1.1, Math.max(0.5, 4.2 / z))
-      const esquerda = fa.x > 0
+      // o tamanho em perspectiva, e maior em telas altas (monitor grande, TV): em px fixos o texto ficava minúsculo numa tela 4K
+      let tam = Math.min(1.1, Math.max(0.5, 4.2 / z)) * Math.max(1, Math.min(2.2, H / 1000))
+      // o texto fica sempre ao lado da coluna de luz, nunca em cima dela. Do lado de dentro do vale, se couber na tela; se não, do outro
+      // lado; se não couber em nenhum (tela estreita), no lado com mais espaço e menor, até caber. Volta ao lado de dentro só com folga
+      // (30 px), para não ficar trocando de lado quando o farol passa perto do limite
+      const borda = 10
+      const larg = fa.rotulo.offsetWidth
+      const espE = sx - borda
+      const espD = W - borda - sx
+      const dentro = fa.x > 0
+      const cabe = (e: boolean, folga: number) => larg * tam + folga <= (e ? espE : espD)
+      let esquerda = ladoAtual[k]!
+      if (esquerda !== dentro && cabe(dentro, 30)) esquerda = dentro
+      else if (!cabe(esquerda, 0) && cabe(!esquerda, 0)) esquerda = !esquerda
+      else if (!cabe(esquerda, 0) && !cabe(!esquerda, 0)) {
+        esquerda = espE > espD
+        tam = Math.max(0.3, Math.min(tam, (esquerda ? espE : espD) / Math.max(1, larg)))
+      }
+      ladoAtual[k] = esquerda
       fa.rotulo.dataset.lado = esquerda ? 'e' : 'd'
       const sobe = (1 - (mostra[k] ?? 0)) * 18
-      fa.rotulo.style.transform = `translate3d(${sx.toFixed(1)}px, ${(syy + sobe).toFixed(1)}px, 0) scale(${tam.toFixed(3)}) translate(${esquerda ? '-100%' : '0'}, -100%)`
-      const w = fa.rotulo.offsetWidth * tam
+      const w = larg * tam
       const h = fa.rotulo.offsetHeight * tam
+      fa.rotulo.style.transform = `translate3d(${sx.toFixed(1)}px, ${(syy + sobe).toFixed(1)}px, 0) scale(${tam.toFixed(3)}) translate(${esquerda ? '-100%' : '0'}, -100%)`
       alvos[k] = acende * (1 - suave(0, 0.2, salto)) * suave(2.0, 3.6, z) * (1 - suave(6.5, 8.0, z)) * suave(-0.05, 0.04, (esquerda ? sx - w : sx) / W) * (1 - suave(0.96, 1.05, (esquerda ? sx : sx + w) / W))
       caixas[k] = esquerda ? [sx - w, syy - h, sx, syy, z] : [sx, syy - h, sx + w, syy, z]
     })
@@ -546,8 +573,23 @@ export function iniciarLua(canvas: HTMLCanvasElement, secao: HTMLElement, base: 
         if (toca && A[4] > B[4]) alvos[a] = 0
       })
     })
-    const ritmo = 1 - Math.exp(-dt / 0.4)
+    // um texto que ainda está apagando ocupa o lugar: o que vai acender ali espera ele sumir (antes os dois se cruzavam no mesmo lugar,
+    // e no celular, com os faróis perto do meio, sempre se encostavam)
+    farois.forEach((_, a) => {
+      const A = caixas[a]
+      if (!A || alvos[a]! < 0.05) return
+      farois.forEach((_, b) => {
+        const B = caixas[b]
+        if (b === a || !B || (mostra[b] ?? 0) < 0.06 || alvos[b]! > 0.05) return
+        const toca = A[0] < B[2] + 24 && B[0] < A[2] + 24 && A[1] < B[3] + 12 && B[1] < A[3] + 12
+        if (toca) alvos[a] = 0
+      })
+    })
+    // acende devagar, apaga mais rápido
+    const ritmoAcende = 1 - Math.exp(-dt / 0.4)
+    const ritmoApaga = 1 - Math.exp(-dt / 0.18)
     farois.forEach((fa, k) => {
+      const ritmo = alvos[k]! > (mostra[k] ?? 0) ? ritmoAcende : ritmoApaga
       mostra[k] = (mostra[k] ?? 0) + (alvos[k]! - (mostra[k] ?? 0)) * ritmo
       fa.rotulo.style.opacity = mostra[k]!.toFixed(3)
     })
