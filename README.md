@@ -8,7 +8,7 @@
 
 Este é o portfólio de **Thiago Antunes**, engenheiro de software na 3D Lab, em Belo Horizonte. Não é uma página com seções empilhadas. É **um passeio só**, contado pela rolagem: começa num retrato meio humano, meio robô, desce por um vale lunar onde cada camada da stack é um farol aceso, sobe para o céu onde os projetos flutuam, olha para trás o caminho percorrido e mergulha num túnel até o contato.
 
-O site defende uma ideia: **sistemas que se explicam**. É a mesma regra dos projetos: o Tributax devolve cada cálculo com a regra aplicada e o fundamento legal, a MNEME não aceita estratégia sem prova em dados que nunca viu, e o DevGuard só deixa um agente de IA entregar com evidência. Por isso cada parte do site mostra o próprio mecanismo: nada de vídeo pronto, tudo é desenhado ao vivo e reage à rolagem e ao cursor.
+O site defende uma ideia: **sistemas que se explicam**. É a mesma regra dos projetos: o Tributax devolve cada cálculo com a regra aplicada e o fundamento legal, o Ordely leva o revendedor do pedido ao recebimento com cada número rastreável até a origem, a MNEME não aceita estratégia sem prova em dados que nunca viu, e o DevGuard só deixa um agente de IA entregar com evidência. Por isso cada parte do site mostra o próprio mecanismo: nada de vídeo pronto, tudo é desenhado ao vivo e reage à rolagem e ao cursor.
 
 ## A ideia
 

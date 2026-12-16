@@ -51,6 +51,23 @@ export const projetos: Projeto[] = [
     ],
   },
   {
+    id: 'ordely',
+    nome: 'Ordely',
+    tipo: 'Gestão comercial sob encomenda',
+    frase: 'Do pedido ao dinheiro no bolso: pedidos, lista de compras, alocação, entrega e recebimento para quem vende primeiro e compra depois.',
+    sobre: [
+      'Gestão comercial para revendedores que trabalham sob encomenda: quem traz produtos do Paraguai, dos EUA ou da China e compra em lotes para atender os pedidos que já recebeu. Troca o WhatsApp, as planilhas e as anotações por um fluxo só: pedido, lista de compras, compra, alocação, entrega e recebimento.',
+      'O pedido sai do celular em menos de 30 segundos. Cada viagem de compra reúne a demanda de todos os pedidos por produto, e o que foi comprado volta sozinho para cada pedido; o que sobra vira estoque leve. Compra em dólar ou guarani com a cotação do dia, e o custo e o lucro de cada pedido aparecem estimados antes e realizados depois.',
+      'As regras de dinheiro, alocação e status vivem num pacote de domínio compartilhado entre a web e a API, para os números nunca divergirem entre telas. Lojas isoladas, perfis de equipe que só veem o que precisam, e testes de navegador no desktop, no celular e de acessibilidade.',
+    ],
+    pilha: ['Next.js', 'NestJS', 'TypeScript', 'PostgreSQL e Prisma', 'Turborepo', 'Playwright'],
+    imagem: { src: arquivo('/projetos/ordely.jpg'), alt: 'A lista de compras de uma viagem no Ordely: o que falta comprar, para quem, quanto já foi gasto e quanto ainda vai gastar.' },
+    links: [
+      { rotulo: 'Ao vivo', href: 'https://ordely-app.vercel.app' },
+      { rotulo: 'Código', href: 'https://github.com/th1agx/Ordely-Sales-Management' },
+    ],
+  },
+  {
     id: 'devguard',
     nome: 'DevGuard Skill',
     tipo: 'Disciplina para agentes de IA',
@@ -115,6 +132,7 @@ const capaEmIngles = new Set(['mneme', 'tributax', 'devguard', 'forza'])
 export function imagensDaParede(idioma: Idioma) {
   return [
     ...projetosDe(idioma).map((p) => p.imagem.src),
+    arquivo('/projetos/ordely-1.jpg'),
     arquivo('/projetos/english-1.jpg'),
     arquivo('/projetos/english-2.jpg'),
     arquivo('/projetos/english-3.jpg'),
@@ -148,6 +166,18 @@ const emIngles: Record<string, Traducao> = {
     ],
     alt: 'Tributax answer for a laptop sold from MG to SP: ICMS, DIFAL, PIS, Cofins, CBS and IBS with amount and legal basis.',
     rotulos: ['Documentation', 'Code'],
+  },
+  ordely: {
+    tipo: 'Sales management for made-to-order',
+    frase: 'From the order to the money in hand: orders, shopping list, allocation, delivery and payment for those who sell first and buy later.',
+    sobre: [
+      'Sales management for resellers who work made-to-order: people who bring products from Paraguay, the US or China and buy in batches to fill the orders they already have. It replaces WhatsApp, spreadsheets and notes with a single flow: order, shopping list, purchase, allocation, delivery and payment.',
+      'An order is taken on the phone in under 30 seconds. Each buying trip gathers the demand of every order by product, and what was bought goes back to each order on its own; what is left becomes light stock. It buys in dollars or guaraní at the day’s rate, and the cost and profit of each order show up estimated before and realized after.',
+      'The money, allocation and status rules live in a domain package shared by the web app and the API, so the numbers never disagree between screens. Isolated stores, team roles that only see what they need, and browser tests on desktop, mobile and accessibility.',
+    ],
+    pilha: ['Next.js', 'NestJS', 'TypeScript', 'PostgreSQL and Prisma', 'Turborepo', 'Playwright'],
+    alt: 'The shopping list of a buying trip in Ordely: what is left to buy, for whom, how much was spent and how much is still to spend.',
+    rotulos: ['Live', 'Code'],
   },
   devguard: {
     tipo: 'Discipline for AI agents',

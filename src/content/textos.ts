@@ -36,7 +36,7 @@ const pt = {
   ideia: {
     linha1: 'Sistemas que',
     linha2: 'se explicam',
-    p1: 'Engenheiro de software na 3D Lab: ERP, integrações via API e agentes de IA em produção. Fora dela, o mesmo princípio — o Tributax devolve cada cálculo com a regra aplicada, as descartadas e o fundamento legal; o DevGuard só deixa agente de IA entregar com prova.',
+    p1: 'Engenheiro de software na 3D Lab: ERP, integrações via API e agentes de IA em produção. Fora dela, o mesmo princípio — o Tributax devolve cada cálculo com a regra aplicada, as descartadas e o fundamento legal; o Ordely leva o revendedor do pedido ao recebimento sem planilha, com cada número rastreável até a origem; o DevGuard só deixa agente de IA entregar com prova.',
     p2: 'Pelo vale, as camadas de como eu construo: a stack de cada uma e a regra de arquitetura que eu não quebro.',
     farois: [
       { nome: 'ERP na 3D Lab', valor: 'JavaScript, PHP, Laravel e Python', lei: 'features fullstack e integrações via API' },
@@ -112,7 +112,7 @@ const en: Textos = {
   ideia: {
     linha1: 'Systems that',
     linha2: 'explain themselves',
-    p1: 'Software engineer at 3D Lab: ERP, API integrations and AI agents in production. Outside it, the same principle — Tributax returns every calculation with the rule applied, the ones discarded and the legal basis; DevGuard only lets an AI agent deliver with proof.',
+    p1: 'Software engineer at 3D Lab: ERP, API integrations and AI agents in production. Outside it, the same principle — Tributax returns every calculation with the rule applied, the ones discarded and the legal basis; Ordely takes a reseller from the order to the payment without spreadsheets, with every number traceable to its source; DevGuard only lets an AI agent deliver with proof.',
     p2: 'Across the valley, the layers of how I build: the stack of each one and the architecture rule I never break.',
     farois: [
       { nome: 'ERP at 3D Lab', valor: 'JavaScript, PHP, Laravel and Python', lei: 'full-stack features and API integrations' },
